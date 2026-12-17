@@ -35,7 +35,7 @@ nav ul a{text-decoration:none;opacity:.85}nav ul a:hover{opacity:1;color:var(--a
 .hero .eyebrow{color:var(--accent)}
 .hero{padding:clamp(48px,8vw,96px) 0;text-align:center}.hero h1,.hero p.lead{margin-inline:auto}
 .photo{display:block;margin:0 auto 30px;width:clamp(160px,40vw,220px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--accent);padding:5px}
-.hero p.lead{max-width:52ch;margin:20px 0 34px;font-size:1.1rem;color:#dbe0e9}
+.hero p.lead{max-width:52ch;margin:20px auto 34px;font-size:1.1rem;color:#dbe0e9}
 .btn{display:inline-block;padding:13px 26px;border:1px solid var(--accent);border-radius:3px;text-decoration:none;font:600 .92rem var(--sans);cursor:pointer;margin:0 10px 10px 0}
 .btn.solid{background:var(--accent);color:#0a1426}
 </style>
@@ -54,9 +54,16 @@ nav ul a{text-decoration:none;opacity:.85}nav ul a:hover{opacity:1;color:var(--a
 </div></div>
 
 <style>
-.card details summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--ink)}
-.card dl{margin-top:12px;border-top-width:1px}.card dl div{padding:10px 0}.card dt{font-size:.95rem}.card dd{font-size:.88rem}
-.grid{align-items:start;display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card button{align-self:flex-start;background:var(--ink);color:#fff;border:0;border-radius:3px;padding:11px 22px;font:600 .9rem var(--sans);cursor:pointer}
+dialog{width:min(680px,100% - 24px);max-height:88vh;margin:auto;padding:0;border:1px solid var(--accent);border-radius:8px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(10,20,38,.75)}
+dialog img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+dialog .inner{padding:24px clamp(18px,5vw,36px) 30px}
+dialog h3{font-size:1.6rem;margin-bottom:16px}
+dialog .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+dialog .actions>*{padding:11px 22px;border:1px solid var(--ink);border-radius:3px;font:600 .9rem var(--sans);text-decoration:none;cursor:pointer;background:none;color:var(--ink)}
+dialog .actions a{background:var(--ink);color:#fff}
+.grid{display:grid;gap:26px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(10,20,38,.12)}
 .card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--ink)}
@@ -81,11 +88,10 @@ dt{font-family:var(--serif);color:var(--ink);font-weight:600}dd{color:var(--mute
   <p class="eyebrow">About</p><h2>A disciplined approach to financial analysis.</h2>
   <div class="about">
     <div>
-      <p>I have a foundation in finance and data analysis, supported by the following certifications:</p>
-      <p><strong>Certifications</strong><br>Investment Banking &amp; Financial Analytics, Boston Institute of Analytics, Pune<br>Financial Modelling, Advanced Excel, Power BI &amp; Tableau, Grant Thornton</p>
-      <p>My areas of focus include financial modelling, business valuation and equity research. I am particularly interested in the intersection of finance, data and emerging technologies, and how AI-assisted research workflows can enhance information synthesis, analytical efficiency and the development of meaningful business insights.</p>
-      <p>I leverage tools such as ChatGPT and Claude to support preliminary research, synthesise information and develop structured research deliverables, while emphasising independent analysis, transparent assumptions and evidence-backed conclusions.</p>
-      <p>I believe good financial analysis goes beyond presenting numbers. It involves understanding underlying business drivers, interpreting financial performance and combining analytical rigour with evolving technological capabilities.</p>
+      <p>With a foundation in finance and data analysis, I bring together financial modelling, business valuation and research to understand what drives business performance.</p>
+      <p>My certifications include Investment Banking &amp; Financial Analytics from Boston Institute of Analytics, Pune, and Financial Modelling, Advanced Excel, Power BI and Tableau from Grant Thornton.</p>
+      <p>I also explore the use of AI in financial research, using tools like ChatGPT and Claude to gather, synthesise and structure information into meaningful insights.</p>
+      <p>My approach is simple: look beyond the numbers, understand the business and build analysis backed by data, clear assumptions and independent thinking.</p>
     </div>
   </div>
 </div></section>
@@ -151,17 +157,26 @@ PROJECTS.forEach((p, i) => {
   const body = document.createElement("div");
   const h = document.createElement("h3"); h.textContent = p.title;
   const d = document.createElement("p"); d.textContent = p.description;
-  const l = document.createElement(p.link ? "a" : "span");
-  l.textContent = p.link ? "View analysis →" : "Publication coming soon";
-  if (p.link) { l.href = p.link; l.target = "_blank"; l.rel = "noopener"; }
-  const more = document.createElement("details"), sum = document.createElement("summary"), list = document.createElement("dl");
-  sum.textContent = "Case study";
+  const open = document.createElement("button"); open.type = "button"; open.textContent = "View project";
+  const box = document.createElement("dialog"), inner = document.createElement("div"), list = document.createElement("dl");
+  inner.className = "inner"; box.setAttribute("aria-label", p.title);
+  const t = document.createElement("h3"); t.textContent = p.title;
   (p.details || []).forEach(([k, v]) => {
     const row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
     dt.textContent = k; dd.textContent = v; row.append(dt, dd); list.append(row);
   });
-  more.append(sum, list);
-  body.append(h, d, ...(p.details ? [more] : []), l); card.append(img, body); grid.append(card);
+  const actions = document.createElement("div"); actions.className = "actions";
+  if (p.link) {
+    const files = document.createElement("a"); files.textContent = "View files →";
+    files.href = p.link; files.target = "_blank"; files.rel = "noopener"; actions.append(files);
+  }
+  const close = document.createElement("button"); close.type = "button"; close.textContent = "Close";
+  close.onclick = () => box.close(); actions.append(close);
+  const cover = img.cloneNode(); cover.alt = "";
+  inner.append(t, list, actions); box.append(cover, inner); document.body.append(box);
+  open.onclick = () => { box.showModal(); box.scrollTop = 0; };
+  box.addEventListener("click", ev => { if (ev.target === box) box.close(); });
+  body.append(h, d, open); card.append(img, body); grid.append(card);
 });
 
 document.getElementById("year").textContent = new Date().getFullYear();
